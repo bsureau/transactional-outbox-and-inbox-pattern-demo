@@ -1,0 +1,9 @@
+framework:
+    messenger:
+        default_bus: transactional.command.bus
+        buses:
+            transactional.command.bus:
+                middleware:
+                    - doctrine_transaction
+            command.bus:
+            query.bus:

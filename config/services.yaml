@@ -1,0 +1,45 @@
+# This file is the entry point to configure your own services.
+# Files in the packages/ subdirectory configure your dependencies.
+
+# Put parameters here that don't need to change on each machine where the app is deployed
+# https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
+parameters:
+
+services:
+    # default configuration for services in *this* file
+    _defaults:
+        autowire: true      # Automatically injects dependencies in your services.
+        autoconfigure: true # Automatically registers your services as commands, event subscribers, etc.
+        bind:
+            string $rabbitMqHost: "%env(RABBITMQ_HOST)%"
+            int $rabbitMqPort: "%env(RABBITMQ_PORT)%"
+            string $rabbitMqUser: "%env(RABBITMQ_USER)%"
+            string $rabbitMqPassword: "%env(RABBITMQ_PASSWORD)%"
+
+    # makes classes in src/ available to be used as services
+    # this creates a service per class whose id is the fully-qualified class name
+    App\:
+        resource: '../src/'
+
+    App\Auth\:
+        resource: "%kernel.project_dir%/src/Auth/**/Application/**/*Handler.php"
+        tags: [ 'messenger.message_handler' ]
+
+    App\Notification\:
+        resource: "%kernel.project_dir%/src/Notification/**/Application/**/*Handler.php"
+        tags: [ 'messenger.message_handler' ]
+
+    _instanceof:
+        App\Auth\Command\Infrastructure\Messaging\Handler\MessagePublisherHandler:
+            tags: [ 'app.auth.messaging.publisher.handler' ]
+
+        App\Shared\Command\Infrastructure\Symfony\Listener\Exception\Handler\ExceptionHandler:
+            tags: ['app.exception.handler']
+
+    App\Auth\Command\Infrastructure\Messaging\Handler\MessagePublisherHandlerRegistry:
+        arguments:
+            $handlers: !tagged_iterator app.auth.messaging.publisher.handler
+
+    App\Shared\Command\Infrastructure\Symfony\Listener\Exception\Handler\ExceptionHandlerRegistry:
+        arguments:
+            $handlers: !tagged_iterator app.exception.handler

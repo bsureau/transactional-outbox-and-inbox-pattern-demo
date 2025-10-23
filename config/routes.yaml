@@ -1,0 +1,5 @@
+controllers:
+    resource:
+        path: ../src/Auth/Command/Ui/Http/RegisterUser
+        namespace: App\Auth\Command\Ui\Http\RegisterUser
+    type: attribute
